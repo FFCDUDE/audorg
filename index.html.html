@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Auditorium Booking Log</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mu:#6b6a64;--bd:#e2e0d8;--ac:#2f5d8a;--bk:#d94f4f;--bkb:#fbe3e3;--pn:#d9951f;--pnb:#fdf0d6;--fr:#2e8b57;--frb:#e1f3e8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--card:#222426;--tx:#ececea;--mu:#9a9992;--bd:#35373a;--ac:#6fa3d6;--bk:#ef7777;--bkb:#4a2a2a;--pn:#e8b04a;--pnb:#4a3a1c;--fr:#5fc08a;--frb:#1f3a2b}}
+:root[data-theme="dark"]{--bg:#17181a;--card:#222426;--tx:#ececea;--mu:#9a9992;--bd:#35373a;--ac:#6fa3d6;--bk:#ef7777;--bkb:#4a2a2a;--pn:#e8b04a;--pnb:#4a3a1c;--fr:#5fc08a;--frb:#1f3a2b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+.wrap{max-width:1050px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}}
+h1{font-size:1.25rem;margin:0 0 2px}.sub{color:var(--mu);font-size:.85rem;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.top h2{margin:0;font-size:1.1rem}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px}
+button:hover{border-color:var(--ac)}
+.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{text-align:center;font-size:.75rem;color:var(--mu);padding:4px 0}
+.day{aspect-ratio:1/0.9;min-height:46px;border:1px solid var(--bd);border-radius:10px;padding:4px 6px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;background:var(--card)}
+.day small{font-size:.65rem;color:inherit;opacity:.85}
+.day.booked{background:var(--bkb);border-color:var(--bk);color:var(--bk)}
+.day.pending{background:var(--pnb);border-color:var(--pn);color:var(--pn)}
+.day.today .n{text-decoration:underline;font-weight:700}
+.day.sel{outline:2px solid var(--ac);outline-offset:1px}
+.day.blank{border:none;background:none;pointer-events:none}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:.8rem;color:var(--mu)}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:600}
+.b-free{background:var(--frb);color:var(--fr)}.b-booked{background:var(--bkb);color:var(--bk)}.b-pending{background:var(--pnb);color:var(--pn)}
+.bk{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:10px}
+.bk b{display:block}.bk .m{color:var(--mu);font-size:.85rem}
+.row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.row button{font-size:.78rem;padding:4px 9px}
+form{display:grid;gap:8px;margin-top:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{font-size:.78rem;color:var(--mu);display:grid;gap:3px}
+input,select,textarea{font:inherit;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);width:100%}
+.err{color:var(--bk);font-size:.82rem;min-height:1em}
+hr{border:none;border-top:1px solid var(--bd);margin:14px 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.st{border:1px solid var(--bd);border-radius:10px;padding:8px 10px}.st span{display:block;font-size:.72rem;color:var(--mu)}.st b{font-size:1.05rem}
+.st{text-align:left;cursor:pointer;font:inherit;color:inherit;background:var(--card)}.st:hover{border-color:var(--ac)}
+.wrap2{max-width:1200px;margin:0 auto;padding:16px}.dh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:12px;background:var(--card);margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:.85rem;white-space:nowrap}th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left}th{background:var(--bg);color:var(--mu);font-weight:600;font-size:.75rem}td.r,th.r{text-align:right}tfoot td{font-weight:700;border-bottom:none}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <section>
+    <h1>Auditorium Booking Log</h1>
+    <div id="who" class="sub" style="margin:-4px 0 10px"></div>
+    <p class="sub">Manager view · tap a date to see its status and booking details</p>
+    <div id="tbar"></div>
+    <div class="row" style="margin:0 0 4px"><button id="icsb">📅 Add reminders to calendar (.ics)</button><button id="ntb" hidden>🔔 Turn on desktop alerts</button><button id="impb" hidden></button><button id="usrb" hidden>👥 Users</button><button id="lockb" hidden></button></div>
+    <p id="rmsg" class="sub" style="margin:0 0 10px"></p>
+    <div class="card">
+      <div class="top">
+        <button id="prev" aria-label="Previous month">‹</button>
+        <h2 id="mt"></h2>
+        <button id="next" aria-label="Next month">›</button>
+      </div>
+      <div class="grid" id="dows"></div>
+      <div class="grid" id="cal" style="margin-top:4px"></div>
+      <div class="leg">
+        <span><i style="background:var(--bk)"></i>Booked</span>
+        <span><i style="background:var(--pn)"></i>Pending</span>
+        <span><i style="border:1px solid var(--bd)"></i>Available</span>
+      </div>
+    </div>
+  </section>
+  <section class="card" id="panel"></section>
+</div>
+<div class="wrap2" id="detail" hidden></div>
+<script>
+const KEY='aud-bookings-v2';
+const pad=n=>String(n).padStart(2,'0');
+const ymd=(y,m,d)=>y+'-'+pad(m+1)+'-'+pad(d);
+const now=new Date();let vy=now.getFullYear(),vm=now.getMonth();
+let sel=ymd(now.getFullYear(),now.getMonth(),now.getDate());
+let data=[],editId=null;
+function seed(){const y=now.getFullYear(),m=now.getMonth();return[
+{id:1,date:ymd(y,m,4),start:'10:00',end:'13:00',name:'Ravi Kumar',phone:'98400 11122',event:'Annual college day rehearsal',status:'confirmed',notes:'Needs stage lighting',amount:20000,gstRate:18,advance:23600},
+{id:2,date:ymd(y,m,9),start:'17:00',end:'21:00',name:'Meena Sundaram',phone:'98410 33445',event:'Wedding reception',status:'confirmed',notes:'Catering team arrives at 3 PM',amount:50000,gstRate:18,advance:20000},
+{id:3,date:ymd(y,m,15),start:'09:00',end:'12:00',name:'Dr. Anand',phone:'98940 55667',event:'Medical seminar',status:'pending',notes:'Awaiting advance payment',amount:25000,gstRate:18,advance:0},
+{id:4,date:ymd(y,m,15),start:'16:00',end:'19:00',name:'Priya Nair',phone:'99620 77889',event:'Dance recital',status:'confirmed',notes:'',amount:16000,gstRate:18,advance:5000},
+{id:5,date:ymd(y,m,22),start:'18:00',end:'21:30',name:'St. Mary’s School',phone:'044 2345 6789',event:'Annual day',status:'confirmed',notes:'200 guests expected',amount:38000,gstRate:18,advance:0}]}
+try{data=JSON.parse(localStorage.getItem(KEY)||'null')||seed()}catch(e){data=seed()}
+data.forEach(b=>{b.id=String(b.id);if(b.amount===undefined){b.amount=+b.total||0;b.gstRate=0;b.advance=+b.paid||0}});
+function save(){if(DB){try{bar()}catch(e){}return}try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}try{bar()}catch(e){}}
+const live=d=>data.filter(b=>b.date===d&&b.status!=='cancelled');
+function dayState(d){const l=live(d);if(!l.length)return'free';return l.some(b=>b.status==='confirmed')?'booked':'pending'}
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+document.getElementById('dows').innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>'<div class="dow">'+d+'</div>').join('');
+function cal(){
+  document.getElementById('mt').textContent=MN[vm]+' '+vy;
+  const first=new Date(vy,vm,1).getDay(),days=new Date(vy,vm+1,0).getDate();
+  const t=ymd(now.getFullYear(),now.getMonth(),now.getDate());
+  let h='';for(let i=0;i<first;i++)h+='<div class="day blank"></div>';
+  for(let d=1;d<=days;d++){const k=ymd(vy,vm,d),s=dayState(k),c=live(k).length;
+    h+='<button class="day '+(s==='free'?'':s)+(k===t?' today':'')+(k===sel?' sel':'')+'" data-d="'+k+'"><span class="n">'+d+'</span><small>'+(c?c+(c>1?' bookings':' booking'):'')+'</small></button>'}
+  summary();
+  const el=document.getElementById('cal');el.innerHTML=h;
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{sel=b.dataset.d;editId=null;cal();panel()});
+}
+const inr=n=>'₹'+(Number(n)||0).toLocaleString('en-IN');
+function calc(b){const a=+b.amount||0,g=Math.round(a*(+b.gstRate||0))/100,t=a+g,p=+b.advance||0;return{a,g,t,p,bal:Math.max(0,t-p)}}
+function pay(b){const c=calc(b);if(c.t>0&&c.p>=c.t)return['Fully paid','b-free'];if(c.p>0)return['Advance paid','b-pending'];return['Unpaid','b-booked']}
+function payBtns(b){const c=calc(b);return c.t>0&&c.p<c.t?'<button data-a="full" data-i="'+b.id+'">Mark fully paid</button>':''}
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function nice(k){const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function panel(){
+  const s=dayState(sel),l=data.filter(b=>b.date===sel).sort((a,b)=>a.start.localeCompare(b.start));
+  const lab={free:['Available','b-free'],booked:['Booked','b-booked'],pending:['Pending','b-pending']}[s];
+  let h='<h2 style="margin:0 0 6px;font-size:1.05rem">'+nice(sel)+'</h2><span class="badge '+lab[1]+'">'+lab[0]+'</span>';
+  if(!l.length)h+='<p class="sub" style="margin-top:10px">No bookings for this date. The auditorium is free all day.</p>';
+  l.forEach(b=>{h+='<div class="bk"><b>'+esc(b.event)+'</b><span class="m">'+b.start+' – '+b.end+' · <span class="badge b-'+(b.status==='confirmed'?'booked':b.status==='pending'?'pending':'free')+'">'+b.status+'</span></span>'
+   +'<div style="margin-top:6px">👤 '+esc(b.name)+'<br>📞 '+esc(b.phone)+(b.notes?'<br>📝 '+esc(b.notes):'')+(b.by?'<br><span style="color:var(--mu);font-size:.8rem">Added by <span data-by="'+esc(b.by)+'">…</span></span>':'')+'</div>'
+   +(()=>{const c=calc(b);return '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd);font-size:.88rem;display:grid;grid-template-columns:1fr auto;gap:2px 10px"><span>Booking amount</span><span>'+inr(c.a)+'</span><span>GST ('+(+b.gstRate||0)+'%)</span><span>'+inr(c.g)+'</span><span><b>Total</b></span><b>'+inr(c.t)+'</b><span>Advance paid</span><span>− '+inr(c.p)+'</span><span><b>Balance to be paid</b></span><b>'+inr(c.bal)+'</b></div><div style="margin-top:6px"><span class="badge '+pay(b)[1]+'">'+pay(b)[0]+'</span></div>'})()
+   +'<div class="row">'+payBtns(b)+(b.status!=='confirmed'?'<button data-a="confirmed" data-i="'+b.id+'">Confirm</button>':'')+(b.status!=='pending'?'<button data-a="pending" data-i="'+b.id+'">Mark pending</button>':'')+(b.status!=='cancelled'?'<button data-a="cancelled" data-i="'+b.id+'">Cancel</button>':'')+'<button data-a="edit" data-i="'+b.id+'">Edit</button><button data-a="del" data-i="'+b.id+'">Delete</button></div></div>'});
+  h+='<hr><h2 style="margin:12px 0 0;font-size:1rem">'+(editId?'Edit booking':'Add a booking')+'</h2><form id="f"><div class="two"><label>Name<input name="name" required></label><label>Phone<input name="phone" required></label></div>'
+   +'<label>Event<input name="event" required></label><label>Date<input type="date" name="date" required></label><div class="two"><label>Start<input type="time" name="start" value="10:00" required></label><label>End<input type="time" name="end" value="13:00" required></label></div>'
+   +'<div class="two"><label>Booking amount (₹)<input type="number" name="amount" min="0" value="0" required></label><label>GST (%)<input type="number" name="gstRate" min="0" max="100" step="0.01" value="18" required></label></div><div class="two"><label>GST amount (₹)<input id="gstA" readonly></label><label>Total incl. GST (₹)<input id="totA" readonly></label></div><div class="two"><label>Advance paid (₹)<input type="number" name="advance" min="0" value="0"></label><label>Balance to be paid (₹)<input id="balA" readonly></label></div>'
+   +'<div class="two"><label>Status<select name="status"><option value="confirmed">Confirmed</option><option value="pending">Pending</option><option value="cancelled">Cancelled</option></select></label><label>Notes<input name="notes"></label></div>'
+   +'<div class="err" id="err"></div><button class="pri" type="submit">Save booking</button></form>';
+  const p=document.getElementById('panel');p.innerHTML=h;
+  p.querySelectorAll('[data-by]').forEach(e=>{const k=e.dataset.by,s=STAFF.find(x=>x.id===k);e.textContent=k==='admin'?'Admin':s?s.name:'a team member'});
+  const F=document.getElementById('f');
+  if(!CAN.w){const h2=F.previousElementSibling,hr=h2.previousElementSibling;F.remove();h2.remove();hr.remove();p.querySelectorAll('.row').forEach(r=>r.remove());p.insertAdjacentHTML('beforeend','<p class="sub" style="margin-top:12px">You have view-only access.</p>');return}
+  if(!CAN.m)p.querySelectorAll('[data-a="del"]').forEach(x=>x.remove());
+  dirty=false;F.addEventListener('input',()=>{dirty=true});F.elements.date.value=sel;
+  if(editId){const b=data.find(x=>x.id===editId);if(b){['name','phone','event','date','start','end','amount','gstRate','advance','status','notes'].forEach(k=>{F.elements[k].value=b[k]??''});F.querySelector('.pri').textContent='Update booking';const c=document.createElement('button');c.type='button';c.textContent='Cancel edit';c.onclick=()=>{editId=null;panel()};F.appendChild(c)}}
+  const upd=()=>{const c=calc({amount:F.elements.amount.value,gstRate:F.elements.gstRate.value,advance:F.elements.advance.value});F.elements.gstA.value=inr(c.g);F.elements.totA.value=inr(c.t);F.elements.balA.value=inr(c.bal)};F.addEventListener('input',upd);upd();
+  p.querySelectorAll('.row button').forEach(b=>b.onclick=()=>{const id=b.dataset.i,a=b.dataset.a;
+    if(a==='edit'){editId=id;panel();return}
+    if(a==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}del(id);return}
+    else{const x=data.find(x=>x.id===id);if(a==='full')x.advance=calc(x).t;else x.status=a;put(x)}
+    save();cal();panel()});
+  document.getElementById('f').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+    if(f.end<=f.start){err('End time must be after start time.');return}
+    const c=live(f.date).find(b=>b.id!==editId&&f.status!=='cancelled'&&f.start<b.end&&f.end>b.start);
+    if(c){err('Clashes with “'+c.event+'” ('+c.start+' – '+c.end+').');return}
+    f.amount=+f.amount||0;f.gstRate=+f.gstRate||0;f.advance=Math.max(0,+f.advance||0);if(f.advance>calc(f).t){err('Advance paid cannot exceed the total including GST.');return}let rec;if(editId){rec=data.find(x=>x.id===editId);Object.assign(rec,f)}else{rec={id:String(Date.now()),...f};if(SESS)rec.by=SESS.id;data.push(rec)}put(rec);editId=null;sel=f.date;const ym=f.date.split('-').map(Number);vy=ym[0];vm=ym[1]-1;save();cal();panel()};
+}
+function err(m){document.getElementById('err').textContent=m}
+const msc=document.createElement('div');msc.className='card';msc.id='msum';msc.style.marginTop='16px';document.getElementById('cal').closest('section').appendChild(msc);
+const TITLES={all:'All bookings',confirmed:'Confirmed bookings',pending:'Pending bookings',cancelled:'Cancelled bookings',days:'Days booked',amount:'Booking amount',gst:'GST',total:'Total incl. GST',advance:'Advance paid',balance:'Balance to be paid',full:'Fully paid bookings'};
+const COLS=[['Date',b=>b.date],['Time',b=>b.start+' – '+b.end],['Event',b=>b.event],['Name',b=>b.name],['Phone',b=>b.phone],['Booking status',b=>b.status],['Booking amount',b=>calc(b).a,1],['GST %',b=>+b.gstRate||0,0],['GST amount',b=>calc(b).g,1],['Total',b=>calc(b).t,1],['Advance paid',b=>calc(b).p,1],['Balance',b=>calc(b).bal,1],['Payment status',b=>pay(b)[0]],['Notes',b=>b.notes||'']];
+let curK=null,DL=null;
+try{if(window.claude)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+function rowsFor(k){
+  const pre=vy+'-'+pad(vm+1)+'-',all=data.filter(b=>b.date.startsWith(pre)),act=all.filter(b=>b.status!=='cancelled');
+  const r=k==='cancelled'?all.filter(b=>b.status==='cancelled'):k==='confirmed'?act.filter(b=>b.status==='confirmed'):k==='pending'?act.filter(b=>b.status==='pending'):k==='advance'?act.filter(b=>calc(b).p>0):k==='balance'?act.filter(b=>calc(b).bal>0):k==='full'?act.filter(b=>calc(b).bal===0):act;
+  return r.sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))}
+const cell=(c,b)=>{const v=c[1](b);return c[2]?inr(v):c.length>2?v+'%':esc(v)};
+function openDetail(k){
+  curK=k;const rows=rowsFor(k),d=document.getElementById('detail');
+  let h='<div class="dh"><button id="back">← Back to calendar</button><div style="display:flex;gap:10px;align-items:center"><span id="xmsg" class="sub" style="margin:0"></span><button class="pri" id="xl">Export to Excel</button></div></div><h1 style="margin-top:14px">'+TITLES[k]+'</h1><p class="sub">'+MN[vm]+' '+vy+' · '+rows.length+(rows.length===1?' booking':' bookings')+'</p>';
+  if(!rows.length)h+='<div class="card">No bookings in this category for the month.</div>';
+  else h+='<div class="tw"><table><thead><tr>'+COLS.map(c=>'<th'+(c.length>2?' class="r"':'')+'>'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(b=>'<tr>'+COLS.map(c=>'<td'+(c.length>2?' class="r"':'')+'>'+cell(c,b)+'</td>').join('')+'</tr>').join('')+'</tbody><tfoot><tr>'+COLS.map((c,i)=>'<td'+(c.length>2?' class="r"':'')+'>'+(i===0?'Total':c[2]?inr(rows.reduce((s,b)=>s+c[1](b),0)):'')+'</td>').join('')+'</tr></tfoot></table></div>';
+  d.innerHTML=h;document.querySelector('.wrap').style.display='none';d.hidden=false;window.scrollTo(0,0);
+  document.getElementById('back').onclick=()=>{d.hidden=true;document.querySelector('.wrap').style.display=''};
+  document.getElementById('xl').onclick=exportXlsx}
+function exportXlsx(){
+  const msg=t=>{const e=document.getElementById('xmsg');if(e)e.textContent=t};
+  try{
+    if(typeof XLSX==='undefined'){msg('Excel library did not load. Check your connection and reload.');return}
+    if(!DL){msg('File saving is not available in this view. Open the page in claude.ai.');return}
+    const rows=rowsFor(curK);
+    const aoa=[COLS.map(c=>c[0])].concat(rows.map(b=>COLS.map(c=>c[1](b))));
+    aoa.push(COLS.map((c,i)=>i===0?'Total':c[2]?rows.reduce((s,b)=>s+c[1](b),0):''));
+    const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=COLS.map(c=>({wch:Math.max(c[0].length+2,14)}));
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,TITLES[curK].slice(0,31));
+    const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+    DL.save({filename:'auditorium-'+curK+'-'+vy+'-'+pad(vm+1)+'.xlsx',data:new Blob([out])}).then(()=>msg('Excel file saved.')).catch(e=>msg(e&&e.code==='declined'?'Download cancelled.':'Could not export: '+((e&&e.message)||'unknown error')))
+  }catch(e){msg('Could not export: '+((e&&e.message)||'unknown error'))}}
+function summary(){
+  const pre=vy+'-'+pad(vm+1)+'-',all=data.filter(b=>b.date.startsWith(pre)),act=all.filter(b=>b.status!=='cancelled');
+  const cf=act.filter(b=>b.status==='confirmed').length,pn=act.length-cf,cn=all.length-act.length;
+  const dm=new Date(vy,vm+1,0).getDate(),bd=new Set(act.map(b=>b.date)).size;
+  const sm=k=>act.reduce((s,b)=>s+calc(b)[k],0),base=sm('a'),gst=sm('g'),tot=sm('t'),rc=sm('p');
+  const due=act.filter(b=>calc(b).bal>0).sort((a,b)=>a.date.localeCompare(b.date));
+  const bal=sm('bal');
+  const st=(l,v,c,k)=>'<button class="st" data-k="'+k+'"><span>'+l+'</span><b'+(c?' style="color:var('+c+')"':'')+'>'+v+'</b></button>';
+  let h='<h2 style="margin:0 0 10px;font-size:1.05rem">'+MN[vm]+' '+vy+' summary <span style="font-weight:400;font-size:.78rem;color:var(--mu)">· tap a tile for details</span></h2><div class="stats">'
+   +st('Total bookings',act.length,0,'all')+st('Confirmed',cf,0,'confirmed')+st('Pending',pn,0,'pending')+st('Cancelled',cn,0,'cancelled')
+   +st('Days booked',bd+' / '+dm,0,'days')+st('Occupancy',Math.round(bd/dm*100)+'%',0,'days')
+   +st('Booking amount',inr(base),0,'amount')+st('GST',inr(gst),0,'gst')+st('Total (incl. GST)',inr(tot),0,'total')+st('Advance paid',inr(rc),'--fr','advance')+st('Balance to be paid',inr(bal),'--bk','balance')+st('Fully paid',(act.length-due.length)+' of '+act.length,0,'full')+'</div>';
+  if(due.length)h+='<h3 style="font-size:.85rem;margin:14px 0 4px">Payments pending</h3>'+due.map(b=>'<div style="display:flex;justify-content:space-between;gap:8px;font-size:.85rem;padding:3px 0;border-bottom:1px solid var(--bd)"><span>'+b.date.slice(8)+' '+MN[vm].slice(0,3)+' · '+esc(b.name)+'</span><b>'+inr(calc(b).bal)+'</b></div>').join('');
+  const ms=document.getElementById('msum');ms.innerHTML=h;ms.querySelectorAll('.st').forEach(b=>b.onclick=()=>openDetail(b.dataset.k))}
+const tkey=()=>{const n=new Date();return ymd(n.getFullYear(),n.getMonth(),n.getDate())};
+const todays=()=>data.filter(b=>b.date===tkey()&&b.status!=='cancelled').sort((a,b)=>a.start.localeCompare(b.start));
+function bar(){const l=todays(),e=document.getElementById('tbar');
+  if(!l.length){e.innerHTML='';return}
+  e.innerHTML='<div class="card" style="margin-bottom:10px;border-color:var(--ac);cursor:pointer"><b>🔔 Today’s booking'+(l.length>1?'s':'')+'</b>'+l.map(b=>'<div style="font-size:.88rem;color:var(--mu)">'+b.start+' – '+b.end+' · '+esc(b.event)+' ('+esc(b.name)+') · '+b.status+'</div>').join('')+'</div>';
+  e.firstChild.onclick=()=>{const n=new Date();vy=n.getFullYear();vm=n.getMonth();sel=tkey();editId=null;cal();panel()}}
+const ntOk=()=>{try{return 'Notification' in window&&Notification.permission==='granted'}catch(e){return false}};
+function checkAlerts(){
+  if(!ntOk())return;
+  const l=todays(),n=new Date(),mins=n.getHours()*60+n.getMinutes();
+  let seen={};try{seen=JSON.parse(localStorage.getItem('aud-seen')||'{}')}catch(e){}
+  if(seen.d!==tkey())seen={d:tkey(),k:[]};
+  const fire=(k,t,b)=>{if(seen.k.includes(k))return;seen.k.push(k);try{new Notification(t,{body:b,tag:k})}catch(e){}};
+  if(l.length)fire('day','Auditorium booked today',l.map(b=>b.start+' '+b.event).join(', '));
+  l.forEach(b=>{const p=b.start.split(':').map(Number),d=p[0]*60+p[1]-mins;if(d<=30&&d>=0)fire('s'+b.id,'Starting soon: '+b.event,b.start+' · '+b.name)});
+  try{localStorage.setItem('aud-seen',JSON.stringify(seen))}catch(e){}}
+function setupNt(){const b=document.getElementById('ntb');try{if('Notification' in window&&Notification.permission==='default'){b.hidden=false;b.onclick=()=>{Notification.requestPermission().then(p=>{b.hidden=true;document.getElementById('rmsg').textContent=p==='granted'?'Desktop alerts are on. They work while this page is open in a tab.':'Alerts were blocked in this browser.';checkAlerts()}).catch(()=>{})}}}catch(e){}}
+function ics(){const msg=t=>{document.getElementById('rmsg').textContent=t};
+  if(!DL){msg('File saving is not available in this view. Open the page in claude.ai.');return}
+  const t=tkey(),l=data.filter(b=>b.status!=='cancelled'&&b.date>=t);
+  if(!l.length){msg('No upcoming bookings to add.');return}
+  const dt=(d,h)=>d.replace(/-/g,'')+'T'+h.replace(':','')+'00',x=s=>String(s||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Auditorium Booking Log//EN','CALSCALE:GREGORIAN'],stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  l.forEach(b=>{const c=calc(b);L.push('BEGIN:VEVENT','UID:'+b.id+'@auditorium-log','DTSTAMP:'+stamp,'DTSTART:'+dt(b.date,b.start),'DTEND:'+dt(b.date,b.end),'SUMMARY:'+x('Auditorium: '+b.event+' ('+b.name+')'),'DESCRIPTION:'+x(b.name+' · '+b.phone+'\nStatus: '+b.status+'\nTotal '+inr(c.t)+', balance '+inr(c.bal)+(b.notes?'\n'+b.notes:'')),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Auditorium booking in 1 hour','TRIGGER:-PT1H','END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Auditorium booking tomorrow','TRIGGER:-P1D','END:VALARM','END:VEVENT')});
+  L.push('END:VCALENDAR');
+  DL.save({filename:'auditorium-bookings.ics',data:L.join('\r\n')}).then(()=>msg('Calendar file saved. Open it to add the bookings, with reminders, to your phone or computer calendar.')).catch(e=>msg(e&&e.code==='declined'?'Download cancelled.':'Could not save: '+((e&&e.message)||'unknown error')))}
+document.getElementById('icsb').onclick=ics;setupNt();bar();checkAlerts();setInterval(()=>{bar();checkAlerts()},60000);
+let DB=null,USER=null,ME=null,CAN={w:true,m:true},dirty=false;
+let STAFF=[],STAFFLOADED=false,OWN=false,PLATW=true,SESS=null,fails=0,until=0;
+const rm=t=>{document.getElementById('rmsg').textContent=t};
+async function hp(pin,salt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')}
+const rs=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');
+const okPin=p=>/^\d{4,6}$/.test(p);
+function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){}return null}
+function gate(show){
+  let g=document.getElementById('gate');
+  if(!g){g=document.createElement('div');g.id='gate';g.style.cssText='position:fixed;inset:0;z-index:50;background:var(--bg);display:none;place-items:center;padding:16px';document.body.appendChild(g)}
+  if(!show){g.style.display='none';return}
+  const opts=STAFF.filter(k=>k.id!=='admin').map(k=>'<option value="'+esc(k.id)+'">'+esc(k.name)+(k.role==='view'?' (view only)':'')+'</option>').join('')+(OWN&&STAFF.some(k=>k.id==='admin')?'<option value="admin">Admin</option>':'');
+  if(g.style.display==='grid'&&g.dataset.sig===opts)return;
+  g.dataset.sig=opts;
+  g.innerHTML='<div class="card" style="width:100%;max-width:340px"><h1>Auditorium Booking Log</h1><p class="sub">Select your name and enter your PIN</p>'+(opts?'<form id="gf" style="margin-top:0"><label>User<select id="gu">'+opts+'</select></label><label>PIN<input id="gp" type="password" inputmode="numeric" autocomplete="off" maxlength="6"></label><div class="err" id="ge"></div><button class="pri" type="submit">Unlock</button></form>':'<p class="sub">No users have been created yet. Ask the admin to add you.</p>')+'</div>';
+  g.style.display='grid';
+  const f=document.getElementById('gf');
+  if(f)f.onsubmit=async e=>{e.preventDefault();const id=document.getElementById('gu').value,pin=document.getElementById('gp').value,er=document.getElementById('ge');
+    if(Date.now()<until){er.textContent='Too many attempts. Wait '+Math.ceil((until-Date.now())/1000)+' seconds.';return}
+    const k=STAFF.find(x=>x.id===id);
+    if(k&&(await hp(pin,k.salt))===k.hash){fails=0;if(id==='admin')ss('aud-lock',null);ss('aud-u',id);applyAuth()}
+    else{fails++;if(fails>=5){until=Date.now()+30000;fails=0}er.textContent='Wrong PIN.';document.getElementById('gp').value=''}}}
+function applyAuth(){
+  if(!DB)return;
+  let s=null;const locked=ss('aud-lock')==='1',id=ss('aud-u');
+  if(OWN&&!locked)s={id:'admin',name:'Admin',role:'admin'};
+  else if(id){const x=STAFF.find(k=>k.id===id&&(k.id!=='admin'||OWN));if(x)s={id:x.id,name:x.name||'Admin',role:x.id==='admin'?'admin':x.role}}
+  SESS=s;CAN.w=!!s&&s.role!=='view'&&PLATW;CAN.m=!!s&&s.role==='admin'&&OWN;
+  document.getElementById('who').textContent=s?'Signed in as '+s.name+(s.role==='admin'?' · Admin':s.role==='view'?' · View only':' · Staff'):'Locked';
+  document.getElementById('usrb').hidden=!CAN.m;
+  const lb=document.getElementById('lockb');lb.hidden=!s;lb.textContent=OWN&&s&&s.role==='admin'?'🔒 Lock screen':'Log out';
+  if(!s){document.getElementById('detail').hidden=true;document.querySelector('.wrap').style.display=''}
+  gate(!s&&(OWN||STAFFLOADED));
+  cal();if(!dirty)panel()}
+function openUsers(msg){
+  const d=document.getElementById('detail'),ad=STAFF.find(k=>k.id==='admin'),us=STAFF.filter(k=>k.id!=='admin');
+  let h='<div class="dh"><button id="back">← Back to calendar</button></div><h1 style="margin-top:14px">Users</h1><p class="sub">'+esc(msg||'Create staff logins. Each person signs in with their name and a 4 to 6 digit PIN.')+'</p>';
+  h+='<div class="card"><b>Admin PIN</b><p class="sub" style="margin:2px 0 8px">Needed to unlock the screen after you lock it.</p><div class="two" style="max-width:340px"><input id="apin" type="password" inputmode="numeric" maxlength="6" placeholder="'+(ad?'New admin PIN':'Set admin PIN')+'"><button id="aset" class="pri">'+(ad?'Change':'Set')+'</button></div></div>';
+  h+='<div class="card" style="margin-top:12px"><b>Add a user</b><form id="nf"><div class="two"><label>Name<input id="nn" required></label><label>Role<select id="nr"><option value="staff">Staff (add and edit)</option><option value="view">View only</option></select></label></div><label>PIN (4 to 6 digits)<input id="np" type="password" inputmode="numeric" maxlength="6" required></label><button class="pri" type="submit">Create user</button></form></div>';
+  h+='<div class="tw"><table><thead><tr><th>Name</th><th>Role</th><th>New PIN</th><th></th></tr></thead><tbody>'+(us.length?us.map(k=>'<tr><td>'+esc(k.name)+'</td><td>'+(k.role==='view'?'View only':'Staff')+'</td><td><input data-p="'+esc(k.id)+'" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" style="width:90px"></td><td><button data-s="'+esc(k.id)+'">Set PIN</button> <button data-x="'+esc(k.id)+'">Delete</button></td></tr>').join(''):'<tr><td colspan="4">No users yet.</td></tr>')+'</tbody></table></div><p id="umsg" class="sub"></p>';
+  d.innerHTML=h;d.hidden=false;document.querySelector('.wrap').style.display='none';window.scrollTo(0,0);
+  const um=t=>{document.getElementById('umsg').textContent=t},fail=er=>um('Could not save: '+((er&&er.message)||'error'));
+  document.getElementById('back').onclick=()=>{d.hidden=true;document.querySelector('.wrap').style.display=''};
+  document.getElementById('aset').onclick=async()=>{const p=document.getElementById('apin').value;if(!okPin(p)){um('PIN must be 4 to 6 digits.');return}const salt=rs();try{await DB.doc('staff/admin').set({name:'Admin',role:'admin',salt,hash:await hp(p,salt)});openUsers('Admin PIN saved.')}catch(er){fail(er)}};
+  document.getElementById('nf').onsubmit=async e=>{e.preventDefault();const n=document.getElementById('nn').value.trim(),p=document.getElementById('np').value;if(!okPin(p)){um('PIN must be 4 to 6 digits.');return}if(us.some(k=>String(k.name).toLowerCase()===n.toLowerCase())){um('That name already exists.');return}const salt=rs();try{await DB.doc('staff/u'+Date.now()).set({name:n,role:document.getElementById('nr').value,salt,hash:await hp(p,salt)});openUsers('User created.')}catch(er){fail(er)}};
+  d.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{const id=b.dataset.s,k=us.find(x=>x.id===id),p=d.querySelector('[data-p="'+id+'"]').value;if(!okPin(p)){um('PIN must be 4 to 6 digits.');return}const salt=rs();try{await DB.doc('staff/'+id).set({name:k.name,role:k.role,salt,hash:await hp(p,salt)});openUsers('PIN updated for '+k.name+'.')}catch(er){fail(er)}});
+  d.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again';return}try{await DB.doc('staff/'+b.dataset.x).delete();openUsers('User deleted.')}catch(er){fail(er)}})}
+document.getElementById('usrb').onclick=()=>openUsers();
+document.getElementById('lockb').onclick=()=>{if(OWN&&SESS&&SESS.role==='admin'){if(!STAFF.some(k=>k.id==='admin')){openUsers('Set an admin PIN first, then you can lock the screen.');return}ss('aud-lock','1')}ss('aud-u',null);applyAuth()};
+function onErr(e){rm('Could not save: '+((e&&e.message)||'error'))}
+function put(b){if(DB){const o=Object.assign({},b);delete o.id;DB.doc('bookings/'+b.id).set(o).catch(onErr)}else save()}
+function del(id){if(DB){DB.doc('bookings/'+id).delete().catch(onErr)}else{data=data.filter(x=>x.id!==id);save();cal();panel()}}
+(async()=>{
+  const who=document.getElementById('who');
+  who.textContent='Offline mode · bookings are saved only in this browser';
+  try{
+    if(!window.claude)return;
+    const [db,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!db)return;
+    DB=db;USER=u;CAN.w=false;CAN.m=false;
+    if(u){const me=await u.me();ME=me.id;PLATW=(await u.can('data.write'))!==false;OWN=await u.isOwner()}
+    else{}
+    if(OWN){let L=[];try{L=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){}
+      if(L.length){const imp=document.getElementById('impb');imp.hidden=false;imp.textContent='⬆ Import '+L.length+(L.length>1?' bookings':' booking')+' saved in this browser';
+        imp.onclick=async()=>{imp.disabled=true;try{for(const b of L){const o=Object.assign({},b);if(o.amount===undefined){o.amount=+o.total||0;o.gstRate=0;o.advance=+o.paid||0}const id=String(o.id);delete o.id;delete o.total;delete o.paid;await DB.doc('bookings/'+id).set(o)}try{localStorage.removeItem(KEY)}catch(e){}imp.hidden=true;rm('Imported. These bookings are now shared.')}catch(e){onErr(e);imp.disabled=false}}}}
+    DB.collection('staff').onSnapshot(s=>{STAFF=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));STAFFLOADED=true;applyAuth()},e=>{STAFFLOADED=true;applyAuth()});
+    applyAuth();
+    DB.collection('bookings').onSnapshot(s=>{
+      data=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
+      cal();if(!dirty&&document.getElementById('detail').hidden)panel();bar();checkAlerts()},
+      e=>{rm('Live sync stopped. Reload the page.')});
+  }catch(e){}
+})();
+document.getElementById('prev').onclick=()=>{vm--;if(vm<0){vm=11;vy--}cal()};
+document.getElementById('next').onclick=()=>{vm++;if(vm>11){vm=0;vy++}cal()};
+cal();panel();
+</script>
+</body>
+</html>
